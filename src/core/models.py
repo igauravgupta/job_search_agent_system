@@ -5,7 +5,10 @@ from typing import List, Optional
 from pydantic import BaseModel, Field
 
 
-
+class SalaryRange(BaseModel):
+    min: Optional[float] = None
+    max: Optional[float] = None
+    currency: Optional[str] = None
 
 class BasicInfo(BaseModel):
     full_name: Optional[str] = None
