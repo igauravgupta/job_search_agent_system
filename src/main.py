@@ -3,6 +3,7 @@ from pathlib import Path
 from core.config import AppConfig
 from core.dto import Storage
 from core.models import Preferences
+from helpers.logger import log_message
 from pipeline import run_pipeline
 
 def _load_preferences(file_path: str) -> Preferences:
@@ -17,7 +18,7 @@ def main() -> None:
     storage = Storage("data/db.json")
     state = run_pipeline("data/resume.pdf", preferences, storage)
     for job in state.jobs:
-        print(job.model_dump())
+        log_message(Path(__file__).name, "main", json.dumps(job.model_dump(), ensure_ascii=True))
 
 
 if __name__ == "__main__":
