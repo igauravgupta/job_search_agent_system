@@ -3,6 +3,7 @@ from pathlib import Path
 from core.config import AppConfig
 from core.dto import Storage
 from core.models import Preferences
+from pipeline import run_pipeline
 
 def _load_preferences(file_path: str) -> Preferences:
     raw = json.loads(Path(file_path).read_text(encoding="utf-8"))
@@ -14,8 +15,9 @@ def main() -> None:
         raise ValueError("Missing LITELLM_API_KEY in environment or .env file")
     preferences = _load_preferences("data/input.json")
     storage = Storage("data/db.json")
-    print(preferences)
-    print(storage)
+    state = run_pipeline("data/resume.pdf", preferences, storage)
+    for job in state.jobs:
+        print(job.model_dump())
 
 
 if __name__ == "__main__":
