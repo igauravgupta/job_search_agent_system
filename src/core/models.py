@@ -20,6 +20,7 @@ class BasicInfo(BaseModel):
 class Preferences(BaseModel):
     preferred_locations: List[str] = Field(default_factory=list)
     preferred_roles: List[str] = Field(default_factory=list)
+    platforms: List[str] = Field(default_factory=list)
     salary_range: SalaryRange = Field(default_factory=SalaryRange)
     brand_values: List[str] = Field(default_factory=list)
     tech_knowledge: List[str] = Field(default_factory=list)

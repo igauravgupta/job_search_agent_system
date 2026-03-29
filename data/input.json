@@ -13,6 +13,7 @@
     "Software Engineer",
     "Data Engineer"
   ],
+  "platforms": ["linkedin", "naukri", "instahyre"],
   "salary_range": {
     "min": 1000000,
     "max": 2800000,
