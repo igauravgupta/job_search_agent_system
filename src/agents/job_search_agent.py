@@ -2,12 +2,14 @@ from __future__ import annotations
 
 import hashlib
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from pathlib import Path
 from typing import Iterable, List, Tuple
 from urllib.parse import urlparse
 
 from core.config import AppConfig
 from core.llm import generate_text
 from core.models import JobPosting, Preferences
+from helpers.logger import log_message
 from tavily import TavilyClient
 
 
@@ -39,19 +41,24 @@ def collect_jobs(
     preferences: Preferences,
     max_results: int = 10,
 ) -> List[JobPosting]:
+    log_message(Path(__file__).name, "collect_jobs", "building search tasks")
     jobs: list[JobPosting] = []
     roles = preferences.preferred_roles or ["software engineer"]
     locations = preferences.preferred_locations or ["remote"]
     platforms = preferences.platforms or []
     if not platforms:
+        log_message(Path(__file__).name, "collect_jobs", "no platforms provided; skipping search")
         return []
 
-    tasks: list[Tuple[str, str]] = []
-    for role in roles:
-        for location in locations:
-            base_query = _build_advanced_query(config, preferences, role, location)
-            for platform in platforms:
-                tasks.append((base_query, platform))
+    log_message(
+        Path(__file__).name,
+        "collect_jobs",
+        f"building single query for {len(roles)} roles and {len(locations)} locations",
+    )
+    base_query = _build_advanced_query(config, preferences, roles, locations)
+
+    tasks: list[Tuple[str, str]] = [(base_query, platform) for platform in platforms]
+    log_message(Path(__file__).name, "collect_jobs", f"executing {len(tasks)} search tasks")
 
     with ThreadPoolExecutor(max_workers=min(12, max(1, len(tasks)))) as executor:
         futures = [
@@ -66,6 +73,7 @@ def collect_jobs(
         ]
         for future in as_completed(futures):
             jobs.extend(future.result())
+    log_message(Path(__file__).name, "collect_jobs", f"collected {len(jobs)} raw jobs")
     return _dedupe_jobs(jobs)
 
 
@@ -77,7 +85,9 @@ def _query_platform(
 ) -> List[JobPosting]:
     domain = _platform_domain(platform)
     query = f"{base_query} site:{domain}"
+    log_message(Path(__file__).name, "_query_platform", f"searching {domain}")
     results = search_web(api_key, query, max_results=max_results)
+    log_message(Path(__file__).name, "_query_platform", f"received {len(results)} results from {domain}")
     return _normalize_results(results, platform, domain)
 
 
@@ -107,8 +117,8 @@ def _normalize_results(results: list[dict], platform: str, domain: str) -> List[
 def _build_advanced_query(
     config: AppConfig,
     preferences: Preferences,
-    role: str,
-    location: str,
+    roles: List[str],
+    locations: List[str],
 ) -> str:
     salary_min = preferences.salary_range.min
     salary_max = preferences.salary_range.max
@@ -121,15 +131,16 @@ def _build_advanced_query(
             "role": "system",
             "content": (
                 "You craft concise, advanced web search queries for job postings. "
-                "Return a single-line query only, no quotes or commentary."
+                "Return a single-line query only, no quotes or commentary. "
+                "Keep the query under 350 characters."
             ),
         },
         {
             "role": "user",
             "content": (
                 "Create a search query for job postings with these details:\n"
-                f"Role: {role}\n"
-                f"Location: {location}\n"
+                f"Roles: {', '.join(roles)}\n"
+                f"Locations: {', '.join(locations)}\n"
                 f"Tech: {', '.join(preferences.tech_knowledge) or 'N/A'}\n"
                 f"Values: {', '.join(preferences.brand_values) or 'N/A'}\n"
                 f"{salary_text}"
