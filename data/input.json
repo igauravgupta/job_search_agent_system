@@ -1,0 +1,29 @@
+{
+  "preferred_locations": [
+    "Bangalore",
+    "Remote",
+    "Delhi",
+    "Noida",
+    "Gurgaon",
+    "Greater Noida"
+  ],
+  "preferred_roles": [
+    "Backend Engineer",
+    "AI Developer",
+    "Software Engineer",
+    "Data Engineer"
+  ],
+  "salary_range": {
+    "min": 1000000,
+    "max": 2800000,
+    "currency": "INR"
+  },
+  "brand_values": ["AI-first", "High-growth", "Remote-friendly"],
+  "tech_knowledge": ["Python", "FastAPI", "PostgreSQL", "AWS"],
+  "basic_info": {
+    "full_name": "Gaurav Gupta",
+    "email": "gaurav-XXXX@gmail.com",
+    "phone": "+91-000000000",
+    "city": "Bangalore"
+  }
+}
