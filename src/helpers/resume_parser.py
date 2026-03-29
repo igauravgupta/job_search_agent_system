@@ -1,5 +1,6 @@
-import pdfplumber
 from __future__ import annotations
+
+import pdfplumber
 
 
 def extract_resume_text(file_path: str) -> str:

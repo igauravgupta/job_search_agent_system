@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from helpers import extract_resume_text
-from src.agents.job_search_agent import JobSearchAgent
-from src.core.models import Preferences, DbState, UserProfile
-from src.core.dto import Storage
+from helpers.resume_parser import extract_resume_text
+from agents.job_search_agent import JobSearchAgent
+from core.models import Preferences, DbState, UserProfile
+from core.dto import Storage
 from core.config import AppConfig
 config = AppConfig.load()
 

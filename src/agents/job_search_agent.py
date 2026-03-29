@@ -8,7 +8,15 @@ from urllib.parse import urlparse
 from core.config import AppConfig
 from core.llm import generate_text
 from core.models import JobPosting, Preferences
-from tavily_search import search_web
+from tavily import TavilyClient
+
+
+def search_web(api_key: str, query: str, max_results: int = 10) -> list[dict]:
+    client = TavilyClient(api_key=api_key)
+    response = client.search(query=query, max_results=max_results)
+    if isinstance(response, dict):
+        return response.get("results", [])
+    return response
 
 
 def stable_id(parts: Iterable[str]) -> str:
